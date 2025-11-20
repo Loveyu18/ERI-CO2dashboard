@@ -1,0 +1,163 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+    <head>
+        <meta charset="UTF-8" />
+        <meta
+            name="viewport"
+            content="width=device-width, initial-scale=1.0, maximum-scale=5.0, user-scalable=yes"
+        />
+        <meta name="theme-color" content="#050505" />
+        <meta name="description" content="即時監控辦公室空氣品質 CO2 濃度儀表板" />
+        <title>空氣品質監測 | CO2 Dashboard</title>
+        <!-- 引入字體與 Chart.js -->
+        <link
+            href="https://fonts.googleapis.com/css2?family=SF+Pro+Display:wght@300;500;700&family=Inter:wght@400;600&display=swap"
+            rel="stylesheet"
+        />
+        <link rel="stylesheet" href="./styles/styles.css" />
+        <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    </head>
+    <body>
+        <!-- 背景流體動畫 (Liquid Background) -->
+        <div class="liquid-bg">
+            <div class="blob blob-1"></div>
+            <div class="blob blob-2"></div>
+            <div class="blob blob-3"></div>
+            <div class="glass-overlay"></div>
+        </div>
+
+        <main class="dashboard">
+            <!-- 頂部資訊 -->
+            <header class="glass-panel header">
+                <div class="header-left">
+                    <div class="status-dot" id="status-dot"></div>
+                    <h1>空氣品質監測系統</h1>
+                </div>
+                <div class="live-badge"><span class="pulse"></span> LIVE</div>
+            </header>
+
+            <!-- 三個辦公室數據卡片網格 -->
+            <div class="cards-grid">
+                <!-- 中華辦 7F -->
+                <section class="glass-panel stat-card">
+                    <h2 class="card-title">中華辦 7F</h2>
+                    <div class="card-value-wrapper">
+                        <span id="co2-value-1" class="card-value">---</span>
+                        <span class="card-unit">ppm</span>
+                    </div>
+                    <div class="quality-pill" id="quality-pill-1">---</div>
+                    <div class="card-time" id="time-display-1">--:--</div>
+                </section>
+
+                <!-- 中華辦 8F -->
+                <section class="glass-panel stat-card">
+                    <h2 class="card-title">中華辦 8F</h2>
+                    <div class="card-value-wrapper">
+                        <span id="co2-value-2" class="card-value">---</span>
+                        <span class="card-unit">ppm</span>
+                    </div>
+                    <div class="quality-pill" id="quality-pill-2">---</div>
+                    <div class="card-time" id="time-display-2">--:--</div>
+                </section>
+
+                <!-- 衡陽辦 -->
+                <section class="glass-panel stat-card">
+                    <h2 class="card-title">衡陽辦</h2>
+                    <div class="card-value-wrapper">
+                        <span id="co2-value-3" class="card-value">---</span>
+                        <span class="card-unit">ppm</span>
+                    </div>
+                    <div class="quality-pill" id="quality-pill-3">---</div>
+                    <div class="card-time" id="time-display-3">--:--</div>
+                </section>
+            </div>
+
+            <!-- 當日趨勢圖表 -->
+            <section class="glass-panel chart-container">
+                <div class="chart-header">
+                    <h3>今日趨勢 (7:00 - 20:00)</h3>
+                    <div class="chart-legend">
+                        <div class="legend-item">
+                            <span class="legend-dot" style="background: #00d4ff"></span>
+                            <span class="legend-label">中華 7F</span>
+                        </div>
+                        <div class="legend-item">
+                            <span class="legend-dot" style="background: #ff6b9d"></span>
+                            <span class="legend-label">中華 8F</span>
+                        </div>
+                        <div class="legend-item">
+                            <span class="legend-dot" style="background: #ffd500"></span>
+                            <span class="legend-label">衡陽辦</span>
+                        </div>
+                    </div>
+                </div>
+                <div class="canvas-wrapper">
+                    <canvas id="co2Chart"></canvas>
+                </div>
+            </section>
+
+            <!-- 七天平均值比較圖表 -->
+            <section class="glass-panel chart-container">
+                <div class="chart-header">
+                    <h3>七天平均比較</h3>
+                    <div class="chart-legend">
+                        <div class="legend-item">
+                            <span class="legend-dot" style="background: #00d4ff"></span>
+                            <span class="legend-label">中華 7F</span>
+                        </div>
+                        <div class="legend-item">
+                            <span class="legend-dot" style="background: #ff6b9d"></span>
+                            <span class="legend-label">中華 8F</span>
+                        </div>
+                        <div class="legend-item">
+                            <span class="legend-dot" style="background: #ffd500"></span>
+                            <span class="legend-label">衡陽辦</span>
+                        </div>
+                    </div>
+                </div>
+                <div class="canvas-wrapper">
+                    <canvas id="weeklyChart"></canvas>
+                </div>
+            </section>
+
+            <!-- 手動輸入表單 -->
+            <section class="glass-panel input-form">
+                <h3 class="form-title">手動新增資料</h3>
+                <form id="dataForm">
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label for="input-date">日期</label>
+                            <input type="date" id="input-date" required />
+                        </div>
+                        <div class="form-group">
+                            <label for="input-time">時間</label>
+                            <input type="time" id="input-time" required />
+                        </div>
+                    </div>
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label for="input-office">辦公室</label>
+                            <select id="input-office" required>
+                                <option value="">選擇辦公室</option>
+                                <option value="2">中華辦 7F</option>
+                                <option value="3">中華辦 8F</option>
+                                <option value="4">衡陽辦</option>
+                            </select>
+                        </div>
+                        <div class="form-group">
+                            <label for="input-co2">CO2 (ppm)</label>
+                            <input type="number" id="input-co2" placeholder="例: 850" required />
+                        </div>
+                    </div>
+                    <button type="submit" class="submit-btn" id="submit-btn">
+                        <span class="btn-text">新增資料</span>
+                        <span class="btn-loading" style="display: none">處理中...</span>
+                    </button>
+                    <div class="form-message" id="form-message"></div>
+                </form>
+            </section>
+        </main>
+
+        <script src="script.js"></script>
+    </body>
+</html>
